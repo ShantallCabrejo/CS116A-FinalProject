@@ -87,7 +87,7 @@ fn main() {
         Vec3::Y,
         45.0,
         800.0 / 600.0,
-    );
+    ).with_depth_of_field(1.0, 8.1);
 
     // Render scene
     render(
@@ -98,5 +98,5 @@ fn main() {
     );
 
     // Save image
-    film.save("softshadows.png");
+    film.save("depthoffield.png");
 }

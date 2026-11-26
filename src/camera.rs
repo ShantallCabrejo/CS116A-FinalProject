@@ -1,19 +1,24 @@
 use glam::Vec3;
+use rand::Rng;
 use crate::ray::Ray;
 
 // Camera data
 pub struct Camera {
-    origin: Vec3,       // Eye
-    horizontal: Vec3,   // View width
-    vertical: Vec3,     // View height
-    lower_left: Vec3,   // View corner
+    origin: Vec3,
+    horizontal: Vec3,
+    vertical: Vec3,
+    lower_left: Vec3,
+    u: Vec3,
+    v: Vec3,
+    lens_radius: f32,
+    focus_distance: f32,
 }
 
 impl Camera {
     // Build camera
     pub fn new(
         eye: Vec3,
-        target: Vec3, 
+        target: Vec3,
         up: Vec3,
         vfov_deg: f32,
         aspect: f32,
@@ -34,19 +39,65 @@ impl Camera {
         let vertical = viewport_h * v;
 
         // Bottom-left corner
-        let lower_left = eye - horizontal * 0.5 - vertical * 0.5 - w;
-        Self{
+        let lower_left =
+            eye - horizontal * 0.5 - vertical * 0.5 - w;
+
+        Self {
             origin: eye,
             horizontal,
             vertical,
             lower_left,
+            u,
+            v,
+            lens_radius: 0.0,
+            focus_distance: 1.0,
         }
     }
-    /// Ray through viewplane point
+
+    // Set depth of field
+    pub fn with_depth_of_field(
+        mut self,
+        aperture: f32,
+        focus_distance: f32,
+    ) -> Self {
+        self.lens_radius = aperture / 2.0;
+        self.focus_distance = focus_distance;
+        self
+    }
+
+    // Ray through viewplane point
     pub fn ray(&self, s: f32, t: f32) -> Ray {
-            let p = self.lower_left + s * self.horizontal + t * self.vertical;
-            Ray::new(self.origin, p - self.origin)
+        let p = self.lower_left
+            + s * self.horizontal
+            + t * self.vertical;
+
+        // Original pinhole camera
+        if self.lens_radius == 0.0 {
+            return Ray::new(self.origin, p - self.origin);
         }
+
+        // Random point inside lens
+        let mut rng = rand::thread_rng();
+
+        let offset = loop {
+            let x = rng.gen_range(-1.0..1.0);
+            let y = rng.gen_range(-1.0..1.0);
+
+            if x * x + y * y <= 1.0 {
+                break (self.u * x + self.v * y)
+                    * self.lens_radius;
+            }
+        };
+
+        // Point on focus plane
+        let focus_point = self.origin
+            + (p - self.origin) * self.focus_distance;
+
+        // New ray from lens
+        let ray_origin = self.origin + offset;
+
+        Ray::new(ray_origin, focus_point - ray_origin)
+    }
 }
 
 // Camera tests
