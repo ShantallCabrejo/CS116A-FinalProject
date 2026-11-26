@@ -88,7 +88,7 @@ fn main() {
         Vec3::Y,
         45.0,
         800.0 / 600.0,
-    );
+    ).with_depth_of_field(1.0, 10.1);
 
     // Render scene
     render(
@@ -96,9 +96,9 @@ fn main() {
         &mut film,
         &scene,
         Vec3::new(0.15, 0.15, 0.2),
-        4,
+        16,
     );
 
     // Save image
-    film.save("shadowsamples64.png");
+    film.save("focusgreen.png");
 }
