@@ -13,11 +13,9 @@ pub fn render(
     film: &mut Film,
     scene: &Scene,
     background: Vec3,
+    samples: u32,
 ) {
     let mut rng = rand::thread_rng();
-
-    // Sample grid size
-    let samples = 4;    //Creates a 4 × 4 sample grid
 
     for y in 0..film.height() {
         for x in 0..film.width() {

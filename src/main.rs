@@ -95,8 +95,9 @@ fn main() {
         &mut film,
         &scene,
         Vec3::new(0.15, 0.15, 0.2),
+        8,
     );
 
     // Save image
-    film.save("depthoffield.png");
+    film.save("depthoffield64.png");
 }
