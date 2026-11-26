@@ -1,4 +1,5 @@
 use glam::Vec3;
+use rand::Rng;
 use crate::camera::Camera;
 use crate::film::Film;
 use crate::scene::Scene;
@@ -13,18 +14,48 @@ pub fn render(
     scene: &Scene,
     background: Vec3,
 ) {
+    let mut rng = rand::thread_rng();
+
+    // Sample grid size
+    let samples = 4;    //Creates a 4 × 4 sample grid
+
     for y in 0..film.height() {
         for x in 0..film.width() {
-            let s = (x as f32 + 0.5) / film.width() as f32;
-            let t = 1.0 - (y as f32 + 0.5) / film.height() as f32;
 
-            let ray = camera.ray(s, t);
-            let color = trace_ray(&ray, scene, background);
+            let mut color = Vec3::ZERO; //Starts with zero accumulated color
+
+            // Sample each section of the pixel
+            for i in 0..samples {   //Visits each section of the pixel
+                for j in 0..samples {
+
+                    // Random offsets
+                    let offset_x =
+                        (i as f32 + rng.gen_range(0.0..1.0))    //Generates a random decimal within the section
+                        / samples as f32;
+
+                    let offset_y =
+                        (j as f32 + rng.gen_range(0.0..1.0))
+                        / samples as f32;
+
+                    let s = (x as f32 + offset_x)
+                        / film.width() as f32;
+
+                    let t = 1.0 - (y as f32 + offset_y)
+                        / film.height() as f32;
+
+                    let ray = camera.ray(s, t);
+                    color += trace_ray(&ray, scene, background);    //Adds the color from each ray
+                }
+            }
+
+            // Average the colors
+            color = color / (samples * samples) as f32; //Averages all the colors
 
             film.set_pixel(x, y, color);
         }
     }
 }
+
 
 // Find closest shape
 fn trace_ray(ray: &Ray, scene: &Scene, background: Vec3) -> Vec3 {

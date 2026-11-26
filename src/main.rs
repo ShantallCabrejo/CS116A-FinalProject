@@ -96,5 +96,5 @@ fn main() {
     );
 
     // Save image
-    film.save("baseline.png");
+    film.save("supersampling.png");
 }
