@@ -78,6 +78,7 @@ fn main() {
         Vec3::ONE,
         4.0,
         4.0,
+        64,
     ));
 
     // Camera
@@ -87,7 +88,7 @@ fn main() {
         Vec3::Y,
         45.0,
         800.0 / 600.0,
-    ).with_depth_of_field(1.0, 8.1);
+    );
 
     // Render scene
     render(
@@ -95,9 +96,9 @@ fn main() {
         &mut film,
         &scene,
         Vec3::new(0.15, 0.15, 0.2),
-        8,
+        4,
     );
 
     // Save image
-    film.save("depthoffield64.png");
+    film.save("shadowsamples64.png");
 }

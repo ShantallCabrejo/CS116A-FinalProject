@@ -7,6 +7,7 @@ pub struct Light {
     pub color: Vec3,
     pub width: f32,
     pub height: f32,
+    pub samples: u32,
 }
 
 impl Light {
@@ -17,6 +18,7 @@ impl Light {
             color,
             width: 0.0,
             height: 0.0,
+            samples: 1,
         }
     }
 
@@ -26,12 +28,14 @@ impl Light {
         color: Vec3,
         width: f32,
         height: f32,
+        samples: u32,
     ) -> Self {
         Self {
             position,
             color,
             width,
             height,
+            samples,
         }
     }
 

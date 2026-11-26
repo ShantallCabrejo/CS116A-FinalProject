@@ -125,11 +125,7 @@ fn shade_pixel(
     for light in &scene.lights {
 
         // Number of light samples
-        let samples = if light.width == 0.0 && light.height == 0.0 {
-            1
-        } else {
-            16
-        };
+        let samples = light.samples;
 
         let mut light_color = Vec3::ZERO;
 
