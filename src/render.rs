@@ -125,43 +125,60 @@ fn shade_pixel(
     let view = (-ray.direction()).normalize();
 
     for light in &scene.lights {
-        let light_vector = light.position - hit.p;
-        let light_distance = light_vector.length();
-        let light_dir = light_vector.normalize();
 
-        // Shadow ray
-        let shadow_ray = Ray::new(
-            hit.p + hit.n * 0.001,
-            light_dir,
-        );
+        // Number of light samples
+        let samples = if light.width == 0.0 && light.height == 0.0 {
+            1
+        } else {
+            16
+        };
 
-        let mut in_shadow = false;
+        let mut light_color = Vec3::ZERO;
 
-        for shape in &scene.shapes {
-            if shape.hit(&shadow_ray, 0.001, light_distance).is_some() {
-                in_shadow = true;
-                break;
+        // Sample the light
+        for _ in 0..samples {
+            let light_position = light.sample_position();
+            let light_vector = light_position - hit.p;
+            let light_distance = light_vector.length();
+            let light_dir = light_vector.normalize();
+
+            // Shadow ray
+            let shadow_ray = Ray::new(
+                hit.p + hit.n * 0.001,
+                light_dir,
+            );
+
+            let mut in_shadow = false;
+
+            for shape in &scene.shapes {
+                if shape.hit(&shadow_ray, 0.001, light_distance).is_some() {
+                    in_shadow = true;
+                    break;
+                }
+            }
+
+            if in_shadow {
+                continue;
+            }
+
+            // Diffuse
+            let diffuse = hit.n.dot(light_dir).max(0.0);
+
+            // Specular
+            let halfway = (view + light_dir).normalize();
+            let specular = hit.n.dot(halfway)
+                .max(0.0)
+                .powf(material.shininess);
+
+            light_color += diffuse_color * light.color * diffuse;
+
+            if diffuse > 0.0 {
+                light_color += material.specular * light.color * specular;
             }
         }
 
-        if in_shadow {
-            continue;
-        }
-
-        // Diffuse
-        let diffuse = hit.n.dot(light_dir).max(0.0);
-
-        // Specular
-        let halfway = (view + light_dir).normalize();
-        let specular = hit.n.dot(halfway)
-            .max(0.0)
-            .powf(material.shininess);
-
-        color += diffuse_color * light.color * diffuse;
-
-        if diffuse > 0.0 {
-            color += material.specular * light.color * specular;
-        }
+        // Average light samples
+        color += light_color / samples as f32;
     }
 
     color.clamp(Vec3::ZERO, Vec3::ONE)

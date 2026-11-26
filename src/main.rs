@@ -72,10 +72,12 @@ fn main() {
         ),
     )));
 
-    // Point light
-    scene.add_light(Light::new(
+    // Area light
+    scene.add_light(Light::new_area(
         Vec3::new(-3.0, 5.0, -2.0),
         Vec3::ONE,
+        4.0,
+        4.0,
     ));
 
     // Camera
@@ -96,5 +98,5 @@ fn main() {
     );
 
     // Save image
-    film.save("supersampling.png");
+    film.save("softshadows.png");
 }
