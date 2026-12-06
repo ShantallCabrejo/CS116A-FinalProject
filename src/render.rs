@@ -20,20 +20,26 @@ pub fn render(
     for y in 0..film.height() {
         for x in 0..film.width() {
 
-            let mut color = Vec3::ZERO; //Starts with zero accumulated color
+            let mut color = Vec3::ZERO;
 
             // Sample each section of the pixel
-            for i in 0..samples {   //Visits each section of the pixel
+            for i in 0..samples {
                 for j in 0..samples {
 
                     // Random offsets
-                    let offset_x =
-                        (i as f32 + rng.gen_range(0.0..1.0))    //Generates a random decimal within the section
-                        / samples as f32;
+                    let offset_x = if samples == 1 {
+                        0.5
+                    } else {
+                        (i as f32 + rng.gen_range(0.0..1.0))
+                            / samples as f32
+                    };
 
-                    let offset_y =
+                    let offset_y = if samples == 1 {
+                        0.5
+                    } else {
                         (j as f32 + rng.gen_range(0.0..1.0))
-                        / samples as f32;
+                            / samples as f32
+                    };
 
                     let s = (x as f32 + offset_x)
                         / film.width() as f32;
@@ -42,37 +48,36 @@ pub fn render(
                         / film.height() as f32;
 
                     let ray = camera.ray(s, t);
-                    color += trace_ray(&ray, scene, background);    //Adds the color from each ray
+                    color += trace_ray(&ray, scene, background);
                 }
             }
 
             // Average the colors
-            color = color / (samples * samples) as f32; //Averages all the colors
+            color = color / (samples * samples) as f32;
 
             film.set_pixel(x, y, color);
         }
     }
 }
 
-
 // Find closest shape
 fn trace_ray(ray: &Ray, scene: &Scene, background: Vec3) -> Vec3 {
     let mut closest_t = f32::INFINITY;
-    let mut pixel_color = background;
+    let mut closest_hit = None;
 
     for shape in &scene.shapes {
         if let Some(hit) = shape.hit(ray, 0.001, closest_t) {
             closest_t = hit.t;
-            pixel_color = shade_pixel(
-                ray,
-                &hit,
-                shape.material(),
-                scene,
-            );
+            closest_hit = Some((hit, shape.material()));
         }
     }
 
-    pixel_color
+    // Shade closest hit
+    if let Some((hit, material)) = closest_hit {
+        shade_pixel(ray, &hit, material, scene)
+    } else {
+        background
+    }
 }
 
 // Get color from texture
