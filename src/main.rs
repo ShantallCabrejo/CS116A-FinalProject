@@ -15,7 +15,7 @@ use glam::Vec3;
 use camera::Camera;
 use film::Film;
 use sphere::Sphere;
-use plane::Plane;
+use polymesh::PolyMesh;
 use scene::Scene;
 use material::Material;
 use light::Light;
@@ -34,49 +34,59 @@ fn main() {
     // Create scene
     let mut scene = Scene::new();
 
-    // Floor
-    scene.add(Box::new(Plane::new(
-        Vec3::new(0.0, -1.0, 0.0),
-        Vec3::Y,
-        Material::new(
-            Vec3::new(0.7, 0.7, 0.7),
-            Vec3::ZERO,
-            1.0,
-        ),
-    )));
+    // Floor mesh
+    let mut floor = PolyMesh::new(Material::new(
+        Vec3::new(0.7, 0.7, 0.7),
+        Vec3::ZERO,
+        1.0,
+    ));
 
-    // Red sphere
-    scene.add(Box::new(Sphere::new(
-        Vec3::new(-1.5, -0.3, -4.0),
-        0.7,
-        Material::new(
-            Vec3::new(0.8, 0.1, 0.1),
-            Vec3::splat(0.3),
-            32.0,
-        ),
-    )));
+    floor.add_vertex(Vec3::new(-100.0, -1.0, 100.0));
+    floor.add_vertex(Vec3::new(100.0, -1.0, 100.0));
+    floor.add_vertex(Vec3::new(100.0, -1.0, -100.0));
+    floor.add_vertex(Vec3::new(-100.0, -1.0, -100.0));
 
-    // Blue sphere
-    scene.add(Box::new(Sphere::new(
-        Vec3::new(0.0, -0.3, -6.0),
-        0.7,
-        Material::new(
-            Vec3::new(0.1, 0.3, 0.8),
-            Vec3::splat(0.3),
-            32.0,
-        ),
-    )));
+    floor.add_normal(Vec3::Y);
 
-    // Green sphere
-    scene.add(Box::new(Sphere::new(
-        Vec3::new(1.5, -0.3, -8.0),
-        0.7,
-        Material::new(
-            Vec3::new(0.1, 0.7, 0.2),
-            Vec3::splat(0.3),
-            32.0,
-        ),
-    )));
+    floor.add_triangle([0, 1, 2], [0, 0, 0]);
+    floor.add_triangle([0, 2, 3], [0, 0, 0]);
+
+    scene.add(Box::new(floor));
+
+    // Rainbow colors
+    let colors = [
+        Vec3::new(0.9, 0.05, 0.05),
+        Vec3::new(1.0, 0.2, 0.05),
+        Vec3::new(1.0, 0.4, 0.05),
+        Vec3::new(1.0, 0.65, 0.05),
+        Vec3::new(1.0, 0.9, 0.05),
+        Vec3::new(0.8, 0.95, 0.1),
+        Vec3::new(0.5, 0.9, 0.1),
+        Vec3::new(0.1, 0.8, 0.2),
+        Vec3::new(0.05, 0.8, 0.5),
+        Vec3::new(0.05, 0.8, 0.8),
+        Vec3::new(0.05, 0.5, 0.9),
+        Vec3::new(0.1, 0.2, 0.9),
+        Vec3::new(0.35, 0.1, 0.9),
+        Vec3::new(0.6, 0.1, 0.9),
+        Vec3::new(0.8, 0.1, 0.8),
+    ];
+
+    // Rainbow spheres
+    for i in 0..colors.len() {
+        let x = -4.2 + i as f32 * 0.6;
+        let z = -5.0 - i as f32 * 0.35;
+
+        scene.add(Box::new(Sphere::new(
+            Vec3::new(x, -0.7, z),
+            0.3,
+            Material::new(
+                colors[i],
+                Vec3::splat(0.3),
+                32.0,
+            ),
+        )));
+    }
 
     // Light
     if soft_shadows {
@@ -96,21 +106,21 @@ fn main() {
 
     // Camera
     let mut camera = Camera::new(
-        Vec3::new(0.0, 1.0, 2.0),
-        Vec3::new(0.0, -0.3, -6.0),
+        Vec3::new(0.0, 3.0, 4.5),
+        Vec3::new(-0.65, -0.5, -7.4),
         Vec3::Y,
-        45.0,
+        36.0,
         800.0 / 600.0,
     );
 
     // Enable depth of field
     if depth_of_field {
-        camera = camera.with_depth_of_field(1.0, 8.1);
+        camera = camera.with_depth_of_field(1.5, 12.5);
     }
 
     // Camera samples
     let samples = if supersampling {
-        4
+        16
     } else {
         1
     };
@@ -135,5 +145,5 @@ fn main() {
     println!("Render time: {:.2} seconds", elapsed.as_secs_f64());
 
     // Save image
-    film.save("demo.png");
+    film.save("hero.png");
 }
