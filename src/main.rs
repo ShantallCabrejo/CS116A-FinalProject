@@ -110,7 +110,7 @@ fn main() {
 
     // Camera samples
     let samples = if supersampling {
-        16
+        4
     } else {
         1
     };
