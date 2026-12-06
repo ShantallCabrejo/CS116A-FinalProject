@@ -20,8 +20,14 @@ use scene::Scene;
 use material::Material;
 use light::Light;
 use render::render;
+use std::time::Instant;
 
 fn main() {
+    // Rendering settings
+    let supersampling = true;
+    let soft_shadows = true;
+    let depth_of_field = true;
+    
     // Create film
     let mut film = Film::new(800, 600);
 
@@ -72,33 +78,62 @@ fn main() {
         ),
     )));
 
-    // Area light
-    scene.add_light(Light::new_area(
-        Vec3::new(-3.0, 5.0, -2.0),
-        Vec3::ONE,
-        4.0,
-        4.0,
-        64,
-    ));
+    // Light
+    if soft_shadows {
+        scene.add_light(Light::new_area(
+            Vec3::new(-3.0, 5.0, -2.0),
+            Vec3::ONE,
+            4.0,
+            4.0,
+            64,
+        ));
+    } else {
+        scene.add_light(Light::new(
+            Vec3::new(-3.0, 5.0, -2.0),
+            Vec3::ONE,
+        ));
+    }
 
     // Camera
-    let camera = Camera::new(
+    let mut camera = Camera::new(
         Vec3::new(0.0, 1.0, 2.0),
         Vec3::new(0.0, -0.3, -6.0),
         Vec3::Y,
         45.0,
         800.0 / 600.0,
-    ).with_depth_of_field(1.0, 10.1);
+    );
+
+    // Enable depth of field
+    if depth_of_field {
+        camera = camera.with_depth_of_field(1.0, 8.1);
+    }
+
+    // Camera samples
+    let samples = if supersampling {
+        16
+    } else {
+        1
+    };
 
     // Render scene
+    let start = Instant::now();
+
     render(
         &camera,
         &mut film,
         &scene,
         Vec3::new(0.15, 0.15, 0.2),
-        16,
+        samples,
     );
 
+    let elapsed = start.elapsed();
+
+    // Print render information
+    println!("Resolution: {} x {}", film.width(), film.height());
+    println!("Camera samples per pixel: {}", samples * samples);
+    println!("Light samples: {}", scene.lights[0].samples);
+    println!("Render time: {:.2} seconds", elapsed.as_secs_f64());
+
     // Save image
-    film.save("focusgreen.png");
+    film.save("demo.png");
 }
