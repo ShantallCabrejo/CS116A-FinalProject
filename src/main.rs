@@ -24,10 +24,18 @@ use std::time::Instant;
 
 fn main() {
     // Rendering settings
-    let supersampling = true;
-    let soft_shadows = true;
-    let depth_of_field = true;
-    
+    let mode = std::env::args().nth(1)
+        .unwrap_or("hero".to_string());
+
+    let (supersampling, soft_shadows, depth_of_field, output) =
+        match mode.as_str() {
+            "before" => (false, false, false, "hero_before.png"),
+            "supersampling" => (true, false, false, "hero_supersampling.png"),
+            "soft_shadows" => (true, true, false, "hero_soft_shadows.png"),
+            "hero" => (true, true, true, "hero.png"),
+            _ => panic!("Unknown rendering mode"),
+        };
+
     // Create film
     let mut film = Film::new(800, 600);
 
@@ -55,31 +63,31 @@ fn main() {
 
     // Rainbow colors
     let colors = [
-        Vec3::new(0.9, 0.05, 0.05),
-        Vec3::new(1.0, 0.2, 0.05),
-        Vec3::new(1.0, 0.4, 0.05),
-        Vec3::new(1.0, 0.65, 0.05),
-        Vec3::new(1.0, 0.9, 0.05),
-        Vec3::new(0.8, 0.95, 0.1),
-        Vec3::new(0.5, 0.9, 0.1),
-        Vec3::new(0.1, 0.8, 0.2),
-        Vec3::new(0.05, 0.8, 0.5),
-        Vec3::new(0.05, 0.8, 0.8),
-        Vec3::new(0.05, 0.5, 0.9),
-        Vec3::new(0.1, 0.2, 0.9),
-        Vec3::new(0.35, 0.1, 0.9),
-        Vec3::new(0.6, 0.1, 0.9),
-        Vec3::new(0.8, 0.1, 0.8),
+        Vec3::new(0.95, 0.035, 0.07),
+        Vec3::new(1.0, 0.28, 0.035),
+        Vec3::new(1.0, 0.8, 0.045),
+        Vec3::new(0.16, 0.85, 0.15),
+        Vec3::new(0.035, 0.75, 0.65),
+        Vec3::new(0.04, 0.31, 0.95),
+        Vec3::new(0.62, 0.08, 0.92),
+    ];
+
+    // Sphere positions
+    let positions = [
+        Vec3::new(-2.9, -0.45, -4.1),
+        Vec3::new(-1.9, -0.45, -4.8),
+        Vec3::new(-0.85, -0.45, -5.5),
+        Vec3::new(0.3, -0.45, -6.3),
+        Vec3::new(1.55, -0.45, -7.15),
+        Vec3::new(2.9, -0.45, -8.05),
+        Vec3::new(4.3, -0.45, -8.9),
     ];
 
     // Rainbow spheres
     for i in 0..colors.len() {
-        let x = -4.2 + i as f32 * 0.6;
-        let z = -5.0 - i as f32 * 0.35;
-
         scene.add(Box::new(Sphere::new(
-            Vec3::new(x, -0.7, z),
-            0.3,
+            positions[i],
+            0.55,
             Material::new(
                 colors[i],
                 Vec3::splat(0.3),
@@ -88,39 +96,56 @@ fn main() {
         )));
     }
 
-    // Light
+    // Lights
     if soft_shadows {
+        // Main area light
         scene.add_light(Light::new_area(
-            Vec3::new(-3.0, 5.0, -2.0),
+            Vec3::new(-3.0, 3.5, -5.5),
             Vec3::ONE,
-            4.0,
-            4.0,
-            64,
+            3.0,
+            3.0,
+            32,
+        ));
+
+        // Fill area light
+        scene.add_light(Light::new_area(
+            Vec3::new(0.0, 4.0, 3.0),
+            Vec3::splat(0.35),
+            5.0,
+            5.0,
+            8,
         ));
     } else {
+        // Main point light
         scene.add_light(Light::new(
-            Vec3::new(-3.0, 5.0, -2.0),
+            Vec3::new(-3.0, 3.5, -5.5),
             Vec3::ONE,
+        ));
+
+        // Fill point light
+        scene.add_light(Light::new(
+            Vec3::new(0.0, 4.0, 3.0),
+            Vec3::splat(0.35),
         ));
     }
 
     // Camera
     let mut camera = Camera::new(
-        Vec3::new(0.0, 3.0, 4.5),
-        Vec3::new(-0.65, -0.5, -7.4),
+        Vec3::new(0.0, 3.5, 2.5),
+        Vec3::new(0.0, -0.45, -6.5),
         Vec3::Y,
-        36.0,
+        42.0,
         800.0 / 600.0,
     );
 
     // Enable depth of field
     if depth_of_field {
-        camera = camera.with_depth_of_field(1.5, 12.5);
+        camera = camera.with_depth_of_field(0.55, 9.65);
     }
 
     // Camera samples
     let samples = if supersampling {
-        16
+        8
     } else {
         1
     };
@@ -139,11 +164,14 @@ fn main() {
     let elapsed = start.elapsed();
 
     // Print render information
+    println!("Rendering mode: {}", mode);
     println!("Resolution: {} x {}", film.width(), film.height());
     println!("Camera samples per pixel: {}", samples * samples);
-    println!("Light samples: {}", scene.lights[0].samples);
     println!("Render time: {:.2} seconds", elapsed.as_secs_f64());
+    println!("Main light samples: {}", scene.lights[0].samples);
+    println!("Fill light samples: {}", scene.lights[1].samples);
 
     // Save image
-    film.save("hero.png");
+    film.save(output);
+    println!("Saved image: {}", output);
 }
