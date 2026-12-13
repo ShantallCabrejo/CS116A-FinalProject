@@ -136,4 +136,4 @@ All scene geometry and rendered images were created using my Rust ray tracer. No
 
 ## Demonstration Video
 
-[Watch my final project demonstration](https://drive.google.com/file/d/1vEcfrwW7isZ7dWGAarPDEYlFqgPKVOK0/view?usp=sharing)
+[Watch Final Video](https://drive.google.com/file/d/1vEcfrwW7isZ7dWGAarPDEYlFqgPKVOK0/view?usp=sharing)
