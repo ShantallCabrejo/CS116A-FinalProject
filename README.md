@@ -34,7 +34,7 @@ Run the tests:
 cargo test
 ```
 
-All 13 unit tests passed.
+All 16 unit tests passed, including tests for jittered supersampling, area-light sampling, and thin-lens ray convergence.
 
 ## Reproducing the Final Images
 
@@ -128,6 +128,11 @@ All scene geometry and rendered images were created using my Rust ray tracer. No
    https://pbr-book.org/4ed/
 
    Used to understand sampling and thin-lens camera models.
+
+## Final Project Poster
+
+- [Poster PDF](FinalProjectPoster.pdf)
+- [Editable PowerPoint](FinalProjectPoster.pptx)
 
 ## Demonstration Video
 
