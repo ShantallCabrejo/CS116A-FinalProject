@@ -121,3 +121,30 @@ mod tests {
         assert_eq!(ray.direction(), Vec3::new(0.0, 0.0, -1.0));
     }
 }
+
+#[test]
+fn rays_converge_on_focus_plane() {
+    for focus_distance in [4.0, 8.0] {
+        let camera = Camera::new(
+            Vec3::ZERO,
+            Vec3::new(0.0, 0.0, -1.0),
+            Vec3::Y,
+            90.0,
+            1.0,
+        ).with_depth_of_field(1.0, focus_distance);
+
+        for _ in 0..100 {
+            let ray = camera.ray(0.5, 0.5);
+
+            let focus_point = Vec3::new(
+                0.0, 0.0, -focus_distance
+            );
+
+            assert!(
+                (ray.at(1.0) - focus_point).length() < 0.001
+            );
+
+            assert!(ray.origin().length() <= 0.5001);
+        }
+    }
+}

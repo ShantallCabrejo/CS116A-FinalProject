@@ -49,3 +49,27 @@ impl Light {
         self.position + Vec3::new(x, 0.0, z)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn area_light_samples_inside_rectangle() {
+        let light = Light::new_area(
+            Vec3::new(0.0, 5.0, 0.0),
+            Vec3::ONE,
+            4.0,
+            4.0,
+            64,
+        );
+
+        for _ in 0..100 {
+            let point = light.sample_position();
+
+            assert!(point.x >= -2.0 && point.x <= 2.0);
+            assert!(point.z >= -2.0 && point.z <= 2.0);
+            assert_eq!(point.y, 5.0);
+        }
+    }
+}

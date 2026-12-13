@@ -7,6 +7,20 @@ use crate::ray::Ray;
 use crate::shape::Hit;
 use crate::material::Material;
 
+// Calculate sample offset
+fn sample_offset(
+    index: u32,
+    samples: u32,
+    rng: &mut impl Rng,
+) -> f32 {
+    if samples == 1 {
+        0.5
+    } else {
+        (index as f32 + rng.gen_range(0.0..1.0))
+            / samples as f32
+    }
+}
+
 // Render scene
 pub fn render(
     camera: &Camera,
@@ -27,19 +41,8 @@ pub fn render(
                 for j in 0..samples {
 
                     // Random offsets
-                    let offset_x = if samples == 1 {
-                        0.5
-                    } else {
-                        (i as f32 + rng.gen_range(0.0..1.0))
-                            / samples as f32
-                    };
-
-                    let offset_y = if samples == 1 {
-                        0.5
-                    } else {
-                        (j as f32 + rng.gen_range(0.0..1.0))
-                            / samples as f32
-                    };
+                    let offset_x = sample_offset(i, samples, &mut rng);
+                    let offset_y = sample_offset(j, samples, &mut rng);
 
                     let s = (x as f32 + offset_x)
                         / film.width() as f32;
@@ -181,4 +184,31 @@ fn shade_pixel(
     }
 
     color.clamp(Vec3::ZERO, Vec3::ONE)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn jittered_samples_inside_pixel() {
+        let mut rng = rand::thread_rng();
+        let samples = 8;
+
+        for i in 0..samples {
+            for _ in 0..100 {
+                let offset = sample_offset(
+                    i, samples, &mut rng
+                );
+
+                let min = i as f32 / samples as f32;
+                let max = (i + 1) as f32 / samples as f32;
+
+                assert!(offset >= min && offset <= max);
+            }
+        }
+
+        // Single sample stays at the pixel center
+        assert_eq!(sample_offset(0, 1, &mut rng), 0.5);
+    }
 }
