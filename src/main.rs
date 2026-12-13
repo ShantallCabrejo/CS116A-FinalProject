@@ -37,7 +37,7 @@ fn main() {
         };
 
     // Create film
-    let mut film = Film::new(800, 600);
+    let mut film = Film::new(1600, 1200);
 
     // Create scene
     let mut scene = Scene::new();
@@ -135,7 +135,7 @@ fn main() {
         Vec3::new(0.0, -0.45, -6.5),
         Vec3::Y,
         42.0,
-        800.0 / 600.0,
+        1600.0 / 1200.0,
     );
 
     // Enable depth of field
